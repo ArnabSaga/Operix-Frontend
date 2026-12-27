@@ -7,6 +7,9 @@ import {
   canClaimTask,
   canDirectCompleteTask,
   canEditTaskDefinition,
+  canMoveTaskToDraft,
+  canPermanentlyDeleteTask,
+  canPublishDraftTask,
   canReleaseTask,
   canStartTask,
 } from "@/lib/auth/permissions";
@@ -31,10 +34,16 @@ export interface TaskDetailHeaderProps {
     start: boolean;
     release: boolean;
     cancel?: boolean;
+    draft?: boolean;
+    publish?: boolean;
+    delete?: boolean;
   };
   onEdit: () => void;
   onAssign: () => void;
   onCancel: () => void;
+  onMoveToDraft: () => void;
+  onPublish: () => void;
+  onDelete: () => void;
   onClaim: () => void;
   onEnableSelfClaim: () => void;
   onStart: () => void;
@@ -57,6 +66,9 @@ export const TaskDetailHeader = ({
   onEdit,
   onAssign,
   onCancel,
+  onMoveToDraft,
+  onPublish,
+  onDelete,
   onClaim,
   onEnableSelfClaim,
   onStart,
@@ -72,10 +84,14 @@ export const TaskDetailHeader = ({
     !task.allowSelfClaim;
 
   const showAssign =
-    canAssignTask(viewer, task) && (task.status === "PENDING" || task.status === "ASSIGNED");
-  const assignLabel = task.responsible
-    ? TASK_DETAILS_STRINGS.actions.reassignTask
-    : TASK_DETAILS_STRINGS.actions.assignTask;
+    canAssignTask(viewer, task) &&
+    (task.status === "DRAFT" || task.status === "PENDING" || task.status === "ASSIGNED");
+  const assignLabel =
+    task.status === "DRAFT"
+      ? "Assign"
+      : task.responsible
+        ? TASK_DETAILS_STRINGS.actions.reassignTask
+        : TASK_DETAILS_STRINGS.actions.assignTask;
 
   return (
     <header className="flex min-w-0 flex-col gap-2.5" data-task-header="">
@@ -149,6 +165,48 @@ export const TaskDetailHeader = ({
             <button type="button" className={taskDetailPrimaryControl} onClick={onAssign}>
               <TaskDetailGlyph kind="user-plus" size={15} />
               {assignLabel}
+            </button>
+          )}
+          {canPublishDraftTask(viewer, task) && (
+            <button
+              type="button"
+              className={taskDetailPrimaryControl}
+              onClick={onPublish}
+              disabled={pending.publish}
+              aria-busy={pending.publish}
+            >
+              <TaskDetailGlyph kind="check-circle" size={14} />
+              {pending.publish
+                ? TASK_DETAILS_STRINGS.actions.publishing
+                : TASK_DETAILS_STRINGS.actions.publishDraft}
+            </button>
+          )}
+          {canMoveTaskToDraft(viewer, task) && (
+            <button
+              type="button"
+              className={taskDetailCompactControl}
+              onClick={onMoveToDraft}
+              disabled={pending.draft}
+              aria-busy={pending.draft}
+            >
+              <TaskDetailGlyph kind="undo" size={14} />
+              {pending.draft
+                ? TASK_DETAILS_STRINGS.actions.movingToDraft
+                : TASK_DETAILS_STRINGS.actions.moveToDraft}
+            </button>
+          )}
+          {canPermanentlyDeleteTask(viewer, task) && (
+            <button
+              type="button"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[9px] border border-critical bg-critical px-3.5 text-[12.5px] font-semibold text-ink-onbrand transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={onDelete}
+              disabled={pending.delete}
+              aria-busy={pending.delete}
+            >
+              <TaskDetailGlyph kind="alert" size={14} />
+              {pending.delete
+                ? TASK_DETAILS_STRINGS.actions.deleting
+                : TASK_DETAILS_STRINGS.actions.deleteTask}
             </button>
           )}
           {canCancelTask(viewer, task) && (

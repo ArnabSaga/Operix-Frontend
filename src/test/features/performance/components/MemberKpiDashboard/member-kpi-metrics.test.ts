@@ -16,6 +16,7 @@ import type {
 } from "@/features/performance/types/performance.types";
 
 const EMPTY_STATUS: StatusCounts = {
+  DRAFT: 0,
   PENDING: 0,
   ASSIGNED: 0,
   IN_PROGRESS: 0,
@@ -48,6 +49,7 @@ const workload: WorkloadMetrics = {
   activeTasks: 12,
   overdueTasks: 1,
   statusCounts: {
+    DRAFT: 0,
     PENDING: 2,
     ASSIGNED: 1,
     IN_PROGRESS: 3,

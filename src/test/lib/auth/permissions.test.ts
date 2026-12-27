@@ -164,7 +164,13 @@ describe("Task permissions", () => {
           startedAt: "2026-01-01T01:00:00.000Z",
         }),
       ).toBe(false);
-      expect(canEditTaskDefinition(superAdmin, makeTask("IN_PROGRESS"))).toBe(false);
+      expect(canEditTaskDefinition(superAdmin, makeTask("IN_PROGRESS"))).toBe(true);
+      expect(
+        canEditTaskDefinition(superAdmin, {
+          ...makeTask("IN_PROGRESS"),
+          owner: { id: "another-user", name: "Other", role: "SUPER_ADMIN" },
+        }),
+      ).toBe(false);
       expect(canEditTaskDefinition(superAdmin, makeTask("COMPLETED"))).toBe(false);
       expect(
         canEditTaskDefinition(superAdmin, {

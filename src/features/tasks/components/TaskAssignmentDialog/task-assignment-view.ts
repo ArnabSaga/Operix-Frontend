@@ -10,6 +10,7 @@ const STATUS_LABELS: Record<TaskStatus, string> = {
   COMPLETED: "Completed",
   REVISION_REQUIRED: "Revision Required",
   RESUBMITTED: "Resubmitted",
+  DRAFT: "Draft",
   CANCELLED: "Cancelled",
 };
 

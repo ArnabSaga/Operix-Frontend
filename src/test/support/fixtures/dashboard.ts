@@ -24,7 +24,7 @@ import type {
   SuperAdminOverviewKpis,
 } from "@/features/dashboard/types/dashboard.types";
 
-export const fixtureStatusCounts: Record<TaskStatus, number> = {
+export const fixtureStatusCounts = {
   PENDING: 1,
   ASSIGNED: 0,
   IN_PROGRESS: 0,
@@ -34,7 +34,7 @@ export const fixtureStatusCounts: Record<TaskStatus, number> = {
   REVISION_REQUIRED: 0,
   RESUBMITTED: 3,
   CANCELLED: 2,
-};
+} as Record<TaskStatus, number>;
 
 export const fixturePriorityCounts: Record<TaskPriority, number> = {
   LOW: 0,

@@ -23,6 +23,7 @@ const SUBMISSION_PRIMARY_STATUSES: TaskStatus[] = [
 ];
 
 export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  DRAFT: "Draft",
   PENDING: "Pending",
   ASSIGNED: "Assigned",
   IN_PROGRESS: "In Progress",
@@ -42,6 +43,7 @@ export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
 };
 
 const STATUS_TONES: Record<TaskStatus, TaskDetailTone> = {
+  DRAFT: "brand",
   PENDING: "neutral",
   ASSIGNED: "info",
   IN_PROGRESS: "info",
@@ -139,9 +141,12 @@ export const getDefaultTaskDetailsTab = (
 export const getTaskWorkflowSteps = (status: TaskStatus): TaskWorkflowStep[] => {
   const isCancelled = status === "CANCELLED";
   const isRevision = status === "REVISION_REQUIRED";
+  const isDraft = status === "DRAFT";
 
   let currentStageIndex = 0;
-  if (status === "PENDING") {
+  if (isDraft) {
+    currentStageIndex = -1;
+  } else if (status === "PENDING") {
     currentStageIndex = 0;
   } else if (status === "ASSIGNED") {
     currentStageIndex = 1;

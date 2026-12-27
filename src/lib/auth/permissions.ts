@@ -140,14 +140,45 @@ export const hasTaskManagementAuthority = (viewer: OperixViewer | null, task: Ta
 };
 
 export const canEditTaskDefinition = (viewer: OperixViewer | null, task: Task): boolean => {
-  if (!hasTaskManagementAuthority(viewer, task)) return false;
+  if (!viewer || !hasTaskManagementAuthority(viewer, task)) return false;
 
+  const isCreator = (task.owner?.id ?? task.createdById) === viewer.userId;
   const lifecycleEditable =
-    task.status === "PENDING" || (task.status === "ASSIGNED" && task.startedAt === null);
+    (viewer.role === "SUPER_ADMIN" && task.status === "DRAFT") ||
+    (viewer.role === "SUPER_ADMIN" && isCreator && task.status === "IN_PROGRESS") ||
+    task.status === "PENDING" ||
+    (task.status === "ASSIGNED" && task.startedAt === null);
   const distributionUnlocked = !(task.scope === "GLOBAL" && task.distribution?.status === "SENT");
 
   return lifecycleEditable && distributionUnlocked;
 };
+
+const isTaskCreator = (viewer: OperixViewer | null, task: Task): boolean =>
+  Boolean(viewer && (task.owner?.id ?? task.createdById) === viewer.userId);
+
+export const canMoveTaskToDraft = (viewer: OperixViewer | null, task: Task): boolean =>
+  Boolean(
+    viewer &&
+    viewer.role === "SUPER_ADMIN" &&
+    isTaskCreator(viewer, task) &&
+    (task.status === "PENDING" || (task.status === "ASSIGNED" && task.startedAt === null)) &&
+    task.startedAt === null &&
+    task.recurrence == null &&
+    task.batchId == null &&
+    task.distribution == null,
+  );
+
+export const canPublishDraftTask = (viewer: OperixViewer | null, task: Task): boolean =>
+  Boolean(viewer && viewer.role === "SUPER_ADMIN" && task.status === "DRAFT" && !task.responsible);
+
+export const canPermanentlyDeleteTask = (viewer: OperixViewer | null, task: Task): boolean =>
+  Boolean(
+    viewer &&
+    viewer.role === "SUPER_ADMIN" &&
+    isTaskCreator(viewer, task) &&
+    task.status === "DRAFT" &&
+    !task.responsible,
+  );
 
 export const canAssignTask = (viewer: OperixViewer | null, task?: Task): boolean => {
   if (!viewer) return false;
@@ -447,7 +478,7 @@ export const canCancelTask = (viewer: OperixViewer | null, task: Task): boolean 
   if (!viewer) return false;
   if (viewer.role !== "SUPER_ADMIN" && viewer.role !== "ADMIN") return false;
   if (!hasTaskManagementAuthority(viewer, task)) return false;
-  if (task.cancelledAt != null) return false;
+  if (task.cancelledAt != null || task.status === "DRAFT") return false;
   if (task.status === "PENDING") return true;
   return task.status === "ASSIGNED" && task.startedAt === null;
 };

@@ -7,6 +7,7 @@ const workload: WorkloadMetrics = {
   activeTasks: 11,
   overdueTasks: 2,
   statusCounts: {
+    DRAFT: 0,
     PENDING: 1,
     ASSIGNED: 1,
     IN_PROGRESS: 1,

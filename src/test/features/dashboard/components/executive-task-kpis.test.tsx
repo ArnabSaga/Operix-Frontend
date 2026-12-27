@@ -41,6 +41,7 @@ const detailsSource = readFileSync(path.join(KPI_DIR, "OperationalDetails.tsx"),
 
 /** Every status at zero: a genuine, measured empty scope. */
 const ZERO_STATUS: Record<TaskStatus, number> = {
+  DRAFT: 0,
   PENDING: 0,
   ASSIGNED: 0,
   IN_PROGRESS: 0,

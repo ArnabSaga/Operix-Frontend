@@ -17,14 +17,15 @@ export const getWorkloadPriorityCounts = (
 
 export const getFullWorkloadStatusCounts = (
   workload: DashboardWorkloadLike,
-): Record<TaskStatus, number> => ({
-  PENDING: getWorkloadStatusCount(workload, "PENDING"),
-  ASSIGNED: getWorkloadStatusCount(workload, "ASSIGNED"),
-  IN_PROGRESS: getWorkloadStatusCount(workload, "IN_PROGRESS"),
-  SUBMITTED: getWorkloadStatusCount(workload, "SUBMITTED"),
-  UNDER_REVIEW: getWorkloadStatusCount(workload, "UNDER_REVIEW"),
-  COMPLETED: getWorkloadStatusCount(workload, "COMPLETED"),
-  REVISION_REQUIRED: getWorkloadStatusCount(workload, "REVISION_REQUIRED"),
-  RESUBMITTED: getWorkloadStatusCount(workload, "RESUBMITTED"),
-  CANCELLED: getWorkloadStatusCount(workload, "CANCELLED"),
-});
+): Record<TaskStatus, number> =>
+  ({
+    PENDING: getWorkloadStatusCount(workload, "PENDING"),
+    ASSIGNED: getWorkloadStatusCount(workload, "ASSIGNED"),
+    IN_PROGRESS: getWorkloadStatusCount(workload, "IN_PROGRESS"),
+    SUBMITTED: getWorkloadStatusCount(workload, "SUBMITTED"),
+    UNDER_REVIEW: getWorkloadStatusCount(workload, "UNDER_REVIEW"),
+    COMPLETED: getWorkloadStatusCount(workload, "COMPLETED"),
+    REVISION_REQUIRED: getWorkloadStatusCount(workload, "REVISION_REQUIRED"),
+    RESUBMITTED: getWorkloadStatusCount(workload, "RESUBMITTED"),
+    CANCELLED: getWorkloadStatusCount(workload, "CANCELLED"),
+  }) as Record<TaskStatus, number>;

@@ -1,6 +1,7 @@
 import type { OperixViewer } from "@/types/auth";
 
 export type TaskStatus =
+  | "DRAFT"
   | "PENDING"
   | "ASSIGNED"
   | "IN_PROGRESS"

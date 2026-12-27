@@ -34,6 +34,7 @@ const mockMembers: MemberPerformanceSummary[] = [
       activeTasks: 3,
       overdueTasks: 0,
       statusCounts: {
+        DRAFT: 0,
         PENDING: 0,
         ASSIGNED: 1,
         IN_PROGRESS: 2,
@@ -82,6 +83,7 @@ const mockMembers: MemberPerformanceSummary[] = [
       activeTasks: 0,
       overdueTasks: 0,
       statusCounts: {
+        DRAFT: 0,
         PENDING: 0,
         ASSIGNED: 0,
         IN_PROGRESS: 0,

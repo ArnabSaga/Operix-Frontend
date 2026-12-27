@@ -11,6 +11,12 @@
   transition: all 0.2s ease;
 }
 
+.DRAFT {
+  background: rgba(139, 92, 246, 0.14);
+  border: 1px dashed rgba(139, 92, 246, 0.55);
+  color: #8b5cf6;
+}
+
 .PENDING,
 .CANCELLED,
 .fallback {

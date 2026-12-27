@@ -65,6 +65,22 @@ export const taskApi = {
       json: input,
     }),
 
+  moveToDraft: (taskId: string, input?: { note?: string }): Promise<Task> =>
+    apiRequest(`/tasks/${taskId}/draft`, {
+      method: "POST",
+      json: { ...(input?.note?.trim() ? { note: input.note.trim() } : {}) },
+    }),
+
+  publish: (taskId: string): Promise<Task> =>
+    apiRequest(`/tasks/${taskId}/publish`, {
+      method: "POST",
+    }),
+
+  remove: (taskId: string): Promise<void> =>
+    apiRequest(`/tasks/${taskId}`, {
+      method: "DELETE",
+    }),
+
   cancel: (taskId: string, input?: CancelTaskInput): Promise<Task> =>
     apiRequest(`/tasks/${taskId}/cancel`, {
       method: "POST",

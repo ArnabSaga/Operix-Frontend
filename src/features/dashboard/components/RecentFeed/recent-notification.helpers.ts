@@ -19,7 +19,7 @@ import type { OperixNotification } from "@/features/notifications/types/notifica
  *
  * ## Vocabulary this maps
  *
- * `TASK_ASSIGNED`, `TASK_CLAIMED`, `TASK_RELEASED`, `TASK_GLOBAL_DISTRIBUTION`,
+ * `TASK_ASSIGNED`, `TASK_UPDATED`, `TASK_MOVED_TO_DRAFT`, `TASK_CLAIMED`, `TASK_RELEASED`, `TASK_GLOBAL_DISTRIBUTION`,
  * `TASK_REMINDER`, `TASK_RECURRENCE_BLOCKED`, `TASK_SUBMITTED`,
  * `TASK_RESUBMITTED`, `TASK_APPROVED`, `TASK_REVISION_REQUESTED`,
  * `REPORT_SUBMITTED`, `REPORT_APPROVED`, `REPORT_REVISION_REQUESTED`,
@@ -56,6 +56,8 @@ export interface RecentNotificationPresentation {
  */
 const TYPE_KINDS: Readonly<Record<string, RecentNotificationKind>> = {
   TASK_ASSIGNED: "task",
+  TASK_UPDATED: "task",
+  TASK_MOVED_TO_DRAFT: "task",
   TASK_CLAIMED: "task",
   TASK_RELEASED: "task",
   TASK_GLOBAL_DISTRIBUTION: "task",

@@ -2,6 +2,7 @@ import type { TaskStatus } from "../../types/task.types";
 import styles from "./TaskStatusBadge.module.css";
 
 const STATUS_LABELS: Record<TaskStatus, string> = {
+  DRAFT: "Draft",
   PENDING: "Pending",
   ASSIGNED: "Assigned",
   IN_PROGRESS: "In Progress",

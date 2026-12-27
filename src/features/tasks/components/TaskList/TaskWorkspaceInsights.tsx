@@ -355,7 +355,8 @@ export const TaskOperationalInsights = ({
         task.dueAt &&
         Date.parse(task.dueAt) >= now &&
         task.status !== "COMPLETED" &&
-        task.status !== "CANCELLED",
+        task.status !== "CANCELLED" &&
+        task.status !== "DRAFT",
     )
     .sort((a, b) => String(a.dueAt).localeCompare(String(b.dueAt)));
   const deadlineGroups: Array<{

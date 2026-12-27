@@ -18,6 +18,7 @@ const mockMembers: MemberWorkloadRow[] = [
       activeTasks: 4,
       overdueTasks: 1,
       statusCounts: {
+        DRAFT: 0,
         PENDING: 1,
         ASSIGNED: 2,
         IN_PROGRESS: 2,
@@ -49,6 +50,7 @@ const mockMembers: MemberWorkloadRow[] = [
       activeTasks: 0,
       overdueTasks: 0,
       statusCounts: {
+        DRAFT: 0,
         PENDING: 0,
         ASSIGNED: 0,
         IN_PROGRESS: 0,

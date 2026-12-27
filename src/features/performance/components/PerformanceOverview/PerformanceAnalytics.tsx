@@ -220,6 +220,7 @@ function CompletionPlot({ points }: { points: CompletionTrendPoint[] }) {
 }
 
 const STATUS_LABELS: Record<keyof StatusCounts, string> = {
+  DRAFT: "Draft",
   COMPLETED: "Completed",
   IN_PROGRESS: "In progress",
   ASSIGNED: "Assigned",

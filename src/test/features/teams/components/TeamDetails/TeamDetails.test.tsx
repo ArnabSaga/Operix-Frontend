@@ -100,6 +100,7 @@ const team: Team = {
 const AS_OF = "2026-12-10T10:00:00.000Z";
 
 const statusCounts = {
+  DRAFT: 0,
   PENDING: 1,
   ASSIGNED: 2,
   IN_PROGRESS: 3,

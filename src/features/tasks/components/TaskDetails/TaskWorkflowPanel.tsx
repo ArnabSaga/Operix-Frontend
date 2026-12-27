@@ -35,6 +35,10 @@ export const TaskWorkflowPanel = ({ status }: { status: TaskStatus }) => {
           <span className="inline-flex h-6 items-center rounded-full border border-critical/35 bg-critical/10 px-2.5 text-[10.5px] leading-none font-semibold tracking-wide text-critical uppercase">
             {TASK_DETAILS_STRINGS.stepper.stages.cancelled}
           </span>
+        ) : status === "DRAFT" ? (
+          <span className="inline-flex h-6 items-center rounded-full border border-brand/40 bg-brand-soft px-2.5 text-[10.5px] leading-none font-semibold tracking-wide text-brand uppercase">
+            Draft · not active
+          </span>
         ) : undefined
       }
     >

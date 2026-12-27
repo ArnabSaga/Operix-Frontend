@@ -145,7 +145,9 @@ function TaskPicker({
     return () => controller.abort();
   }, [query, teamId]);
   const current = result?.query === query ? result : undefined;
-  const tasks = current?.data?.data.filter((task) => task.status !== "CANCELLED") ?? [];
+  const tasks =
+    current?.data?.data.filter((task) => task.status !== "CANCELLED" && task.status !== "DRAFT") ??
+    [];
   return (
     <fieldset className="grid min-w-0 gap-2 rounded-lg border border-line p-2">
       <legend className="px-1 font-semibold">Tasks ({selected.length}/100 selected)</legend>

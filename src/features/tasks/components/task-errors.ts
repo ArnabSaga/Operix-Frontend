@@ -44,6 +44,13 @@ const TASK_ERROR_MESSAGES: Record<string, string> = {
   TASK_DEFINITION_NOT_EDITABLE:
     "This Task definition is locked because work has started or its Global distribution was sent.",
   TASK_NOT_CANCELLABLE: "Only unstarted Tasks with no submission history can be cancelled.",
+  TASK_NOT_DRAFTABLE:
+    "This Task cannot move to Draft because it has started, has history, or is linked to recurring, KPI or distribution records.",
+  TASK_NOT_PUBLISHABLE: "Only an unassigned Draft Task can be published.",
+  TASK_NOT_DELETABLE:
+    "This Draft has protected history or dependencies and cannot be permanently deleted.",
+  TASK_DELETION_BLOCKED_BY_ATTACHMENTS:
+    "Remove all attachments through the Task attachment workflow before permanently deleting this Draft.",
   BULK_SELECTED_RECIPIENTS_INVALID:
     "One or more selected recipients are not eligible for the selected scope. Review the selection and try again.",
   RATE_LIMITED: "Too many requests. Wait a moment and try again.",

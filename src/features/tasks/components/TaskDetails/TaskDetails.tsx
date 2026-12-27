@@ -106,6 +106,16 @@ export const TaskDetails = ({ taskId }: TaskDetailsProps) => {
   const [cancelNote, setCancelNote] = useState("");
   const [cancelPending, setCancelPending] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [draftOpen, setDraftOpen] = useState(false);
+  const [draftNote, setDraftNote] = useState("");
+  const [draftPending, setDraftPending] = useState(false);
+  const [draftError, setDraftError] = useState<string | null>(null);
+  const [publishOpen, setPublishOpen] = useState(false);
+  const [publishPending, setPublishPending] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deletePending, setDeletePending] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [recurrenceOpen, setRecurrenceOpen] = useState(false);
   const [recurrenceLoading, setRecurrenceLoading] = useState(false);
   const [recurrencePending, setRecurrencePending] = useState(false);
@@ -342,6 +352,91 @@ export const TaskDetails = ({ taskId }: TaskDetailsProps) => {
     }
   };
 
+  const openMoveToDraft = () => {
+    setDraftNote("");
+    setDraftError(null);
+    setDraftOpen(true);
+  };
+
+  const handleMoveToDraft = async () => {
+    if (!task || draftPending) return;
+    setDraftPending(true);
+    setDraftError(null);
+    try {
+      const updated = await taskApi.moveToDraft(task.id, {
+        note: draftNote.trim() || undefined,
+      });
+      setTask(updated);
+      setDraftOpen(false);
+      setDraftNote("");
+      showToast({
+        title: "Task moved to Draft",
+        message:
+          "The Task is now hidden from active work and can be edited, published or reassigned.",
+        tone: "positive",
+      });
+      await refreshTaskAndHistory();
+    } catch (draftFailure) {
+      setDraftError(getTaskErrorView(draftFailure).message);
+      await refreshTaskAndHistory();
+    } finally {
+      setDraftPending(false);
+    }
+  };
+
+  const openPublish = () => {
+    setPublishError(null);
+    setPublishOpen(true);
+  };
+
+  const handlePublish = async () => {
+    if (!task || publishPending) return;
+    setPublishPending(true);
+    setPublishError(null);
+    try {
+      const updated = await taskApi.publish(task.id);
+      setTask(updated);
+      setPublishOpen(false);
+      showToast({
+        title: "Draft published",
+        message: "The Task is active again and ready for assignment.",
+        tone: "positive",
+      });
+      await refreshTaskAndHistory();
+    } catch (publishFailure) {
+      setPublishError(getTaskErrorView(publishFailure).message);
+      await refreshTaskAndHistory();
+    } finally {
+      setPublishPending(false);
+    }
+  };
+
+  const openDelete = () => {
+    setDeleteError(null);
+    setDeleteOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!task || deletePending) return;
+    setDeletePending(true);
+    setDeleteError(null);
+    try {
+      await taskApi.remove(task.id);
+      setDeleteOpen(false);
+      showToast({
+        title: "Draft permanently deleted",
+        message: "The Task was removed and its deletion audit record was preserved.",
+        tone: "positive",
+      });
+      router.replace("/tasks");
+      router.refresh();
+    } catch (deleteFailure) {
+      setDeleteError(getTaskErrorView(deleteFailure).message);
+    } finally {
+      setDeletePending(false);
+    }
+  };
+
   const openRecurrenceEdit = async () => {
     if (!task?.recurrence) return;
     setRecurrenceOpen(true);
@@ -451,10 +546,16 @@ export const TaskDetails = ({ taskId }: TaskDetailsProps) => {
           start: startPending,
           release: releasePending,
           cancel: cancelPending,
+          draft: draftPending,
+          publish: publishPending,
+          delete: deletePending,
         }}
         onEdit={openTaskEdit}
         onAssign={() => setAssignmentOpen(true)}
         onCancel={openCancelTask}
+        onMoveToDraft={openMoveToDraft}
+        onPublish={openPublish}
+        onDelete={openDelete}
         onClaim={() => void handleClaim()}
         onEnableSelfClaim={() => void handleEnableSelfClaim()}
         onStart={() => void handleStart()}
@@ -543,7 +644,7 @@ export const TaskDetails = ({ taskId }: TaskDetailsProps) => {
         task={
           assignmentOpen &&
           canAssignTask(viewer, task) &&
-          (task.status === "PENDING" || task.status === "ASSIGNED")
+          (task.status === "DRAFT" || task.status === "PENDING" || task.status === "ASSIGNED")
             ? task
             : null
         }
@@ -563,7 +664,7 @@ export const TaskDetails = ({ taskId }: TaskDetailsProps) => {
       <Modal
         open={editOpen}
         title="Edit Task"
-        description="Update the Task definition before execution begins. Workflow and assignment fields are not editable here."
+        description="Update the Task title, description, remarks, priority, deadline or category. Assignment, status and workflow fields are not changed here."
         onClose={() => !editPending && setEditOpen(false)}
       >
         <form className="flex flex-col gap-3.5" onSubmit={handleTaskEdit}>
@@ -718,6 +819,149 @@ export const TaskDetails = ({ taskId }: TaskDetailsProps) => {
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Move to Draft Confirmation Dialog */}
+      <Modal
+        open={draftOpen}
+        title="Move Task to Draft"
+        description="Draft Tasks are removed from active work while their history is preserved."
+        onClose={() => !draftPending && setDraftOpen(false)}
+      >
+        <form
+          className="flex flex-col gap-3.5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleMoveToDraft();
+          }}
+        >
+          <p className="m-0 rounded-[10px] border border-caution/35 bg-caution/10 px-3 py-2.5 text-[12px] leading-relaxed text-ink">
+            &ldquo;{task.title}&rdquo; will be withdrawn from its assignee and hidden from active
+            lists, dashboards and claims. Assignment history is preserved, and pending reminders are
+            cancelled.
+          </p>
+          <label className={taskDetailField}>
+            <span>Draft reason (optional)</span>
+            <textarea
+              className={taskDetailInput}
+              rows={3}
+              maxLength={1000}
+              value={draftNote}
+              onChange={(event) => setDraftNote(event.target.value)}
+              disabled={draftPending}
+              placeholder="Add context for the audit history..."
+            />
+          </label>
+          {draftError && (
+            <p className={taskDetailErrorText} role="alert">
+              {draftError}
+            </p>
+          )}
+          <div className={taskDetailDialogActions}>
+            <button
+              type="button"
+              className={taskDetailControl}
+              onClick={() => setDraftOpen(false)}
+              disabled={draftPending}
+            >
+              Keep Active
+            </button>
+            <button
+              type="submit"
+              className={taskDetailPrimaryControl}
+              disabled={draftPending}
+              aria-busy={draftPending}
+            >
+              {draftPending ? "Moving..." : "Move to Draft"}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Publish Draft Confirmation Dialog */}
+      <Modal
+        open={publishOpen}
+        title="Publish Draft"
+        description="The Task returns to Pending and can be assigned again."
+        onClose={() => !publishPending && setPublishOpen(false)}
+      >
+        <p className="m-0 text-[12.5px] leading-relaxed text-ink-secondary">
+          &ldquo;{task.title}&rdquo; will become active again. Previous assignments are not restored
+          automatically and must be reassigned explicitly.
+        </p>
+        {publishError && (
+          <p className={`${taskDetailErrorText} mt-3`} role="alert">
+            {publishError}
+          </p>
+        )}
+        <div className={`${taskDetailDialogActions} mt-3.5`}>
+          <button
+            type="button"
+            className={taskDetailControl}
+            onClick={() => setPublishOpen(false)}
+            disabled={publishPending}
+          >
+            Keep Draft
+          </button>
+          <button
+            type="button"
+            className={taskDetailPrimaryControl}
+            onClick={() => void handlePublish()}
+            disabled={publishPending}
+            aria-busy={publishPending}
+          >
+            {publishPending ? "Publishing..." : "Publish Task"}
+          </button>
+        </div>
+      </Modal>
+
+      {/* Permanent Delete Confirmation Dialog */}
+      <Modal
+        open={deleteOpen}
+        title="Permanently Delete Draft Task"
+        description="This action permanently removes the Draft Task and cannot be undone through the normal Task interface."
+        onClose={() => !deletePending && setDeleteOpen(false)}
+      >
+        <div className="flex flex-col gap-3.5">
+          <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-[10px] border border-critical/35 bg-critical/10 p-3 text-[12px]">
+            <dt className="font-semibold text-ink-secondary">Task</dt>
+            <dd className="m-0 font-bold wrap-anywhere text-ink">{task.title}</dd>
+            <dt className="font-semibold text-ink-secondary">Reference</dt>
+            <dd className="m-0 text-ink">{task.referenceCode}</dd>
+            <dt className="font-semibold text-ink-secondary">Creator</dt>
+            <dd className="m-0 text-ink">{task.owner?.name ?? "Unknown"}</dd>
+            <dt className="font-semibold text-ink-secondary">Status</dt>
+            <dd className="m-0 text-ink">Draft</dd>
+          </dl>
+          <p className="m-0 text-[12px] leading-relaxed text-ink-secondary">
+            The Task disappears from all lists. A permanent deletion audit snapshot is retained.
+            Attachments, submissions or KPI links block deletion until safely resolved.
+          </p>
+          {deleteError && (
+            <p className={taskDetailErrorText} role="alert">
+              {deleteError}
+            </p>
+          )}
+          <div className={taskDetailDialogActions}>
+            <button
+              type="button"
+              className={taskDetailControl}
+              onClick={() => setDeleteOpen(false)}
+              disabled={deletePending}
+            >
+              Keep Draft
+            </button>
+            <button
+              type="button"
+              className="inline-flex h-9 items-center justify-center rounded-[9px] bg-critical px-3.5 text-[12.5px] font-semibold text-ink-onbrand hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={() => void handleDelete()}
+              disabled={deletePending}
+              aria-busy={deletePending}
+            >
+              {deletePending ? "Deleting..." : "Permanently Delete Task"}
+            </button>
+          </div>
+        </div>
       </Modal>
 
       {/* Cancel Task Confirmation Dialog */}

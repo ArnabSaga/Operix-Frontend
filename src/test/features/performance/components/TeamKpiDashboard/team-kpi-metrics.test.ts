@@ -84,6 +84,7 @@ const summary = (
     activeTasks: 1,
     overdueTasks: 0,
     statusCounts: {
+      DRAFT: 0,
       PENDING: 0,
       ASSIGNED: 0,
       IN_PROGRESS: 1,

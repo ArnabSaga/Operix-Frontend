@@ -29,6 +29,7 @@ import { TaskTeamPicker } from "../TaskTeamPicker";
 
 const STATUS_OPTIONS: TaskStatusFilter[] = [
   "ALL",
+  "DRAFT",
   "PENDING",
   "ASSIGNED",
   "IN_PROGRESS",

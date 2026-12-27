@@ -21,6 +21,11 @@ const mocks = vi.hoisted(() => ({
   rescheduleDistribution: vi.fn(),
   cancelDistribution: vi.fn(),
   cancel: vi.fn(),
+  moveToDraft: vi.fn(),
+  publish: vi.fn(),
+  remove: vi.fn(),
+  replace: vi.fn(),
+  refresh: vi.fn(),
   listCategories: vi.fn(),
   getRecurrence: vi.fn(),
   updateRecurrence: vi.fn(),
@@ -28,7 +33,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mocks.push, replace: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: mocks.push, replace: mocks.replace, refresh: mocks.refresh }),
   useSearchParams: () => new URLSearchParams(),
 }));
 
@@ -52,6 +57,9 @@ vi.mock("@/features/tasks/api/task.api", () => ({
     rescheduleDistribution: mocks.rescheduleDistribution,
     cancelDistribution: mocks.cancelDistribution,
     cancel: mocks.cancel,
+    moveToDraft: mocks.moveToDraft,
+    publish: mocks.publish,
+    remove: mocks.remove,
     listCategories: mocks.listCategories,
     getRecurrence: mocks.getRecurrence,
     updateRecurrence: mocks.updateRecurrence,
@@ -1196,5 +1204,86 @@ describe("TaskDetails unified workflow actions", () => {
         isActive: true,
       }),
     );
+  });
+
+  const superAdminViewer = {
+    userId: "sa-1",
+    role: "SUPER_ADMIN" as const,
+    status: "ACTIVE" as const,
+    scope: { type: "GLOBAL" as const },
+  };
+
+  function renderSuperAdminTask(task: Partial<Task>) {
+    mocks.useAuth.mockReturnValue({ viewer: superAdminViewer });
+    mocks.useTask.mockReturnValue({
+      task: {
+        ...mockTask,
+        owner: { id: "sa-1", name: "Chief", role: "SUPER_ADMIN" },
+        ...task,
+      } as Task,
+      loading: false,
+      error: null,
+      setTask: vi.fn(),
+      refresh: vi.fn().mockResolvedValue(undefined),
+    });
+    render(<TaskDetails taskId="task-test-id" />);
+  }
+
+  it("lets a Super Admin edit their own IN_PROGRESS Task", () => {
+    renderSuperAdminTask({ status: "IN_PROGRESS", startedAt: "2026-09-01T10:00:00.000Z" });
+    expect(screen.getByRole("button", { name: "Edit Task" })).toBeInTheDocument();
+  });
+
+  it("moves an owned unstarted Task to Draft after confirmation", async () => {
+    mocks.moveToDraft.mockResolvedValue({ ...mockTask, status: "DRAFT", responsible: null });
+    renderSuperAdminTask({ status: "PENDING", startedAt: null, responsible: null });
+    fireEvent.click(screen.getByRole("button", { name: "Move to Draft" }));
+    const dialog = await screen.findByRole("dialog", { name: "Move Task to Draft" });
+    expect(within(dialog).getByText(/Redesign Operation Matrix/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Move to Draft" }));
+    await waitFor(() => expect(mocks.moveToDraft).toHaveBeenCalledWith("task-test-id", {}));
+  });
+
+  it("publishes a Draft back to Pending", async () => {
+    mocks.publish.mockResolvedValue({ ...mockTask, status: "PENDING" });
+    renderSuperAdminTask({
+      status: "DRAFT",
+      startedAt: null,
+      responsible: null,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Publish" }));
+    const dialog = await screen.findByRole("dialog", { name: "Publish Draft" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Publish Task" }));
+    await waitFor(() => expect(mocks.publish).toHaveBeenCalledWith("task-test-id"));
+  });
+
+  it("deletes an owned Draft only after explicit confirmation and navigates on success", async () => {
+    mocks.remove.mockResolvedValue(undefined);
+    renderSuperAdminTask({
+      status: "DRAFT",
+      startedAt: null,
+      responsible: null,
+      referenceCode: "TSK-999",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Permanently Delete" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Permanently Delete Draft Task",
+    });
+    expect(within(dialog).getByText("Redesign Operation Matrix")).toBeInTheDocument();
+    expect(within(dialog).getByText("TSK-999")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Permanently Delete Task" }));
+    await waitFor(() => expect(mocks.remove).toHaveBeenCalledWith("task-test-id"));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/tasks"));
+  });
+
+  it("does not show creator-only Draft deletion to another Super Admin", () => {
+    renderSuperAdminTask({
+      status: "DRAFT",
+      startedAt: null,
+      responsible: null,
+      owner: { id: "sa-other", name: "Other Chief", role: "SUPER_ADMIN" },
+    });
+    expect(screen.getByRole("button", { name: "Publish" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Permanently Delete" })).not.toBeInTheDocument();
   });
 });

@@ -12,6 +12,7 @@ import type {
 } from "@/features/performance/types/performance.types";
 
 const statusCounts = {
+  DRAFT: 0,
   PENDING: 1,
   ASSIGNED: 2,
   IN_PROGRESS: 3,
