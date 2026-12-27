@@ -33,7 +33,7 @@ export interface SubmissionDetailsProps {
 export const SubmissionDetails = ({ submissionId }: SubmissionDetailsProps) => {
   const { viewer } = useAuth();
   const { submission, setSubmission, loading, error, refresh } = useSubmission(submissionId);
-  const { task, refresh: refreshTask } = useTask(submission?.taskId ?? "");
+  const { task, loading: taskLoading, refresh: refreshTask } = useTask(submission?.taskId ?? "");
   const { members } = useMembers();
   const { capabilities } = useFileStorageCapabilities();
   const [latestVersion, setLatestVersion] = useState<number | null>(null);
@@ -98,6 +98,8 @@ export const SubmissionDetails = ({ submissionId }: SubmissionDetailsProps) => {
     );
   }
 
+  const taskTitle = submission.taskTitle ?? task?.title ?? null;
+  const taskTitleLabel = taskTitle ?? (taskLoading ? "Loading Task..." : "Task title unavailable");
   const submitterName =
     submission.submittedBy?.name ??
     (task?.responsible?.id === submission.submittedById ? task.responsible.name : null) ??
@@ -222,12 +224,22 @@ export const SubmissionDetails = ({ submissionId }: SubmissionDetailsProps) => {
           <p className="text-[0.78rem] font-extrabold uppercase tracking-wider text-(--primary-emerald)">
             Submission Detail
           </p>
-          <h1 className="flex flex-wrap items-center gap-2 text-[1.45rem] font-black text-(--text-primary)">
-            Version {submission.version}
-            <span className="rounded-full border border-(--border-default) bg-(--bg-card-subtle) px-2.5 py-0.5 text-xs font-bold text-(--text-secondary)">
+          <p className="mt-1 text-[0.72rem] font-extrabold uppercase tracking-[0.08em] text-(--text-muted)">
+            Task
+          </p>
+          <h1
+            className="mt-0.5 max-w-full text-[1.45rem] leading-tight font-black wrap-anywhere text-(--text-primary)"
+            data-submission-task-title=""
+          >
+            {taskTitleLabel}
+          </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-(--text-secondary)">
+            <span>Version {submission.version}</span>
+            <span aria-hidden="true">·</span>
+            <span className="rounded-full border border-(--border-default) bg-(--bg-card-subtle) px-2.5 py-0.5">
               Revision {submission.editRevision}
             </span>
-          </h1>
+          </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {canReview && (
               <button
@@ -316,6 +328,17 @@ export const SubmissionDetails = ({ submissionId }: SubmissionDetailsProps) => {
           <p className="text-xs text-(--text-secondary)">
             Version tracks submission attempts. Revision tracks saved text edits within this
             version.
+          </p>
+          <p
+            className="mt-2 flex min-w-0 flex-wrap items-baseline gap-1.5 text-xs text-(--text-secondary)"
+            data-revision-history-task-context=""
+          >
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-(--text-muted)">
+              Task
+            </span>
+            <span className="min-w-0 font-bold wrap-anywhere text-(--text-primary)">
+              {taskTitleLabel}
+            </span>
           </p>
         </div>
         {revisionsLoading ? (
@@ -408,6 +431,7 @@ export const SubmissionDetails = ({ submissionId }: SubmissionDetailsProps) => {
 
       <ReviewDialog
         submission={reviewOpen ? submission : null}
+        taskTitle={taskTitle}
         pending={reviewPending}
         error={reviewError}
         canAnalyzeAi={Boolean(viewer && task && canRequestSubmissionAiReview(viewer, task))}

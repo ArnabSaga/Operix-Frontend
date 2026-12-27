@@ -101,7 +101,9 @@ export const TaskWorkspacePanel = ({
         {activeTab === "attachments" && (
           <TaskAttachments task={task} onTaskRefresh={onTaskRefresh} />
         )}
-        {activeTab === "history" && <TaskHistory taskId={task.id} refreshKey={historyRefreshKey} />}
+        {activeTab === "history" && (
+          <TaskHistory taskId={task.id} taskTitle={task.title} refreshKey={historyRefreshKey} />
+        )}
       </div>
     </section>
   );

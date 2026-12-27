@@ -5,6 +5,7 @@ export type SubmissionReviewStatus = "PENDING_REVIEW" | "APPROVED" | "REVISION_R
 export interface Submission {
   id: string;
   taskId: string;
+  taskTitle?: string;
   submittedById: string;
   submittedBy?: { id?: string; name?: string | null } | null;
   version: number;

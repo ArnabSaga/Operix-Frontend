@@ -9,6 +9,8 @@ import styles from "./ReviewDialog.module.css";
 
 export interface ReviewDialogProps {
   submission: Submission | null;
+  /** Authoritative Task title supplied by the host when the Submission DTO predates `taskTitle`. */
+  taskTitle?: string | null;
   pending: boolean;
   error: string | null;
   /**
@@ -22,6 +24,7 @@ export interface ReviewDialogProps {
 
 export const ReviewDialog = ({
   submission,
+  taskTitle,
   pending,
   error,
   canAnalyzeAi = false,
@@ -31,6 +34,7 @@ export const ReviewDialog = ({
   const [action, setAction] = useState<TaskReviewAction>("APPROVE");
   const [feedback, setFeedback] = useState("");
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const resolvedTaskTitle = submission?.taskTitle ?? taskTitle ?? null;
 
   const handleSubmit = async () => {
     const trimmedFeedback = feedback.trim();
@@ -61,6 +65,12 @@ export const ReviewDialog = ({
       onClose={onClose}
     >
       <div className={styles.form}>
+        {submission && (
+          <div className={styles.taskContext} data-review-task-context="">
+            <span className={styles.taskLabel}>Task</span>
+            <p className={styles.taskTitle}>{resolvedTaskTitle ?? "Task title unavailable"}</p>
+          </div>
+        )}
         {error && (
           <p className={styles.error} role="alert">
             {error}

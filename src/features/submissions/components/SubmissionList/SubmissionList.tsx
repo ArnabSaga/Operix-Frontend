@@ -8,6 +8,7 @@ import { SubmissionCard } from "../SubmissionCard";
 
 export interface SubmissionListProps {
   submissions: Submission[];
+  taskTitle?: string;
   meta: PaginationMeta;
   loading: boolean;
   error: unknown;
@@ -25,6 +26,7 @@ export interface SubmissionListProps {
  */
 export const SubmissionList = ({
   submissions,
+  taskTitle,
   meta,
   loading,
   error,
@@ -35,6 +37,19 @@ export const SubmissionList = ({
   getSubmitterName,
 }: SubmissionListProps) => (
   <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+    {taskTitle && (
+      <div
+        className="flex min-w-0 items-start gap-2 rounded-[10px] border border-line-subtle bg-subtle/40 px-3 py-2"
+        data-submission-list-task-context=""
+      >
+        <span className="mt-0.5 shrink-0 text-[10px] font-extrabold tracking-[0.08em] text-ink-muted uppercase">
+          Task
+        </span>
+        <p className="m-0 min-w-0 text-[12px] leading-snug font-bold wrap-anywhere text-ink">
+          {taskTitle}
+        </p>
+      </div>
+    )}
     {loading && <LoadingState message="Loading Submissions..." />}
     {Boolean(error) && !loading && (
       <ErrorState

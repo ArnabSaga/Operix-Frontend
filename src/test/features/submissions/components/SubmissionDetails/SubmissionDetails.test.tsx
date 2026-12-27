@@ -70,6 +70,7 @@ vi.mock("@/features/submissions/api/submission.api", () => ({
 const submission = {
   id: "submission-1",
   taskId: "task-1",
+  taskTitle: "Stock Transfer",
   submittedById: "member-1",
   version: 1,
   editRevision: 0,
@@ -110,8 +111,9 @@ describe("SubmissionDetails", () => {
 
     render(<SubmissionDetails submissionId="submission-1" />);
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Version 1");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Revision 0");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Stock Transfer");
+    expect(screen.getByText("Version 1")).toBeInTheDocument();
+    expect(screen.getByText("Revision 0")).toBeInTheDocument();
     expect(screen.getByText("Member One")).toBeInTheDocument();
     expect(screen.queryByText(/Review History/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Remove|Delete|Upload/ })).not.toBeInTheDocument();

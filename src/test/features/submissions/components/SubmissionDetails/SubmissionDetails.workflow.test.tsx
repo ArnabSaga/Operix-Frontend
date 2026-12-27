@@ -94,6 +94,7 @@ const baseTask = {
 const baseSubmission = {
   id: "submission-1",
   taskId: "task-1",
+  taskTitle: "Cold chain audit",
   submittedById: "member-1",
   submittedBy: { id: "member-1", name: "Member One" },
   version: 2,
@@ -177,8 +178,9 @@ describe("SubmissionDetails workflow", () => {
     render(<SubmissionDetails submissionId="submission-1" />);
 
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading).toHaveTextContent("Version 2");
-    expect(heading).toHaveTextContent("Revision 1");
+    expect(heading).toHaveTextContent("Cold chain audit");
+    expect(screen.getByText("Version 2")).toBeInTheDocument();
+    expect(screen.getByText("Revision 1")).toBeInTheDocument();
     await waitFor(() =>
       expect(
         within(screen.getByRole("region", { name: "Revision History" })).getByText(
@@ -273,6 +275,56 @@ describe("SubmissionDetails workflow", () => {
     expect(screen.getByText("retry.pdf")).toBeInTheDocument();
   });
 
+  it("falls back to the loaded Task title when the Submission DTO omits taskTitle", () => {
+    mocks.useSubmission.mockReturnValue({
+      submission: { ...baseSubmission, taskTitle: undefined },
+      setSubmission: vi.fn(),
+      loading: false,
+      error: null,
+      refresh: vi.fn().mockResolvedValue(undefined),
+    });
+
+    render(<SubmissionDetails submissionId="submission-1" />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Cold chain audit");
+  });
+
+  it("shows a safe title fallback and updates the heading when switching Tasks", () => {
+    mocks.useTask.mockReturnValue({
+      task: null,
+      loading: false,
+      error: null,
+      setTask: vi.fn(),
+      refresh: vi.fn().mockResolvedValue(undefined),
+    });
+    mocks.useSubmission.mockReturnValue({
+      submission: { ...baseSubmission, taskTitle: undefined },
+      setSubmission: vi.fn(),
+      loading: false,
+      error: null,
+      refresh: vi.fn().mockResolvedValue(undefined),
+    });
+
+    const { rerender } = render(<SubmissionDetails submissionId="submission-1" />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Task title unavailable");
+
+    mocks.useSubmission.mockReturnValue({
+      submission: {
+        ...baseSubmission,
+        id: "submission-2",
+        taskId: "task-2",
+        taskTitle: "Stock Transfer",
+      },
+      setSubmission: vi.fn(),
+      loading: false,
+      error: null,
+      refresh: vi.fn().mockResolvedValue(undefined),
+    });
+    rerender(<SubmissionDetails submissionId="submission-2" />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Stock Transfer");
+  });
+
   it("lets an authorized reviewer review the submission from the notification deep-link page", async () => {
     mocks.useAuth.mockReturnValue({ viewer: adminViewer });
     mocks.reviewCreate.mockResolvedValue({});
@@ -283,6 +335,7 @@ describe("SubmissionDetails workflow", () => {
     fireEvent.click(reviewButton);
 
     expect(screen.getByRole("heading", { name: "Review Submission" })).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByText("Cold chain audit")).toBeInTheDocument();
     expect(screen.getByLabelText("Approve")).toBeChecked();
     expect(screen.getByLabelText("Request Revision")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Save Review" }));

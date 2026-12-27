@@ -181,6 +181,39 @@ describe("TaskSubmissions", () => {
     expect(screen.queryByText("Latest")).not.toBeInTheDocument();
   });
 
+  it("shows the authoritative Task title in the review dialog", () => {
+    mocks.useAuth.mockReturnValue({ viewer: viewer("ADMIN") });
+    const reviewTask = { ...task("SUBMITTED"), title: "Stock Transfer" };
+    render(<TaskSubmissions task={reviewTask} onWorkflowRefresh={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Review Submission" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Stock Transfer");
+    expect(screen.getByRole("heading", { name: "Review Submission" })).toBeInTheDocument();
+  });
+
+  it("keeps one Task context strip across multiple Submission versions and updates it with the Task", () => {
+    mocks.useAuth.mockReturnValue({ viewer: viewer("ADMIN") });
+    const firstTask = { ...task("SUBMITTED"), title: "Stock Transfer" };
+    const { container, rerender } = render(
+      <TaskSubmissions task={firstTask} onWorkflowRefresh={vi.fn()} />,
+    );
+
+    const contexts = container.querySelectorAll("[data-submission-list-task-context]");
+    expect(contexts).toHaveLength(1);
+    expect(contexts[0]).toHaveTextContent("Stock Transfer");
+    expect(screen.getByText("Version 2")).toBeInTheDocument();
+    expect(screen.getByText("Version 1")).toBeInTheDocument();
+
+    const secondTask = { ...task("SUBMITTED"), id: "task-2", title: "Cold chain audit" };
+    rerender(<TaskSubmissions task={secondTask} onWorkflowRefresh={vi.fn()} />);
+
+    expect(container.querySelector("[data-submission-list-task-context]")).toHaveTextContent(
+      "Cold chain audit",
+    );
+  });
+
   it("requires revision feedback and never stores it on Submission data", async () => {
     mocks.useAuth.mockReturnValue({ viewer: viewer("ADMIN") });
     mocks.reviewCreate.mockResolvedValueOnce({

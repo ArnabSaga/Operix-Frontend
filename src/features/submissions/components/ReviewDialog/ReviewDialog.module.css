@@ -3,6 +3,34 @@
   gap: 14px;
 }
 
+.taskContext {
+  background: var(--bg-card-subtle);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--primary-emerald);
+  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.taskLabel {
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.taskTitle {
+  color: var(--text-primary);
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .fieldset {
   border: 1px solid var(--border-default);
   border-radius: 14px;

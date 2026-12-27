@@ -67,7 +67,9 @@ vi.mock("@/features/tasks/components/TaskAttachments", () => ({
 }));
 
 vi.mock("@/features/tasks/components/TaskHistory", () => ({
-  TaskHistory: () => <div data-testid="history-workspace">History Panel</div>,
+  TaskHistory: ({ taskTitle }: { taskTitle?: string }) => (
+    <div data-testid="history-workspace">{taskTitle ?? "History Panel"}</div>
+  ),
 }));
 
 const mockTask: Task = {
@@ -230,7 +232,7 @@ describe("TaskDetails", () => {
       name: new RegExp(TASK_DETAILS_STRINGS.tabs.history, "i"),
     });
     fireEvent.click(historyTab);
-    expect(screen.getByTestId("history-workspace")).toBeInTheDocument();
+    expect(screen.getByTestId("history-workspace")).toHaveTextContent("Redesign Operation Matrix");
   });
 
   it("shows Assign Task button for ADMIN on PENDING task and opens dialog", () => {

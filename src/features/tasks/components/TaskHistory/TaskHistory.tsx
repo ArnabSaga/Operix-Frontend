@@ -14,10 +14,11 @@ import { taskDetailFieldLabel, taskDetailMuted } from "../TaskDetails/task-detai
 
 export interface TaskHistoryProps {
   taskId: string;
+  taskTitle?: string;
   refreshKey?: number;
 }
 
-export const TaskHistory = ({ taskId, refreshKey = 0 }: TaskHistoryProps) => {
+export const TaskHistory = ({ taskId, taskTitle, refreshKey = 0 }: TaskHistoryProps) => {
   const { entries, meta, loading, error, setPage, refresh } = useTaskHistory(taskId);
 
   useEffect(() => {
@@ -31,6 +32,17 @@ export const TaskHistory = ({ taskId, refreshKey = 0 }: TaskHistoryProps) => {
       data-task-history=""
     >
       <h2 className="sr-only">Activity History</h2>
+      {taskTitle && (
+        <p
+          className="m-0 flex min-w-0 flex-wrap items-baseline gap-1.5 rounded-[10px] border border-line-subtle bg-subtle/40 px-3 py-2 text-[11.5px] text-ink-secondary"
+          data-task-history-task-context=""
+        >
+          <span className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-ink-muted">
+            Task
+          </span>
+          <span className="min-w-0 font-bold wrap-anywhere text-ink">{taskTitle}</span>
+        </p>
+      )}
       {loading && <LoadingState message="Loading Task history..." />}
       {error && !loading && (
         <ErrorState message={getTaskErrorView(error).message} onRetry={() => void refresh()} />

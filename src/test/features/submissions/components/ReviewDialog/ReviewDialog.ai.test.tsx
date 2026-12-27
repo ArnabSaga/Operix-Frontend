@@ -68,6 +68,7 @@ const deferred = <T,>() => {
 const renderDialog = (
   options: {
     submission?: Submission | null;
+    taskTitle?: string | null;
     canAnalyzeAi?: boolean;
     onSubmit?: () => Promise<boolean>;
   } = {},
@@ -79,6 +80,7 @@ const renderDialog = (
       submission={
         options.submission === undefined ? submission("submission-1", 2) : options.submission
       }
+      taskTitle={options.taskTitle}
       pending={false}
       error={null}
       canAnalyzeAi={options.canAnalyzeAi ?? true}
@@ -91,6 +93,25 @@ const renderDialog = (
 describe("ReviewDialog AI review assistant", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("displays the authoritative Task title and falls back safely when absent", () => {
+    const { unmount } = renderDialog({ taskTitle: "Stock Transfer" });
+    expect(screen.getByText("Stock Transfer")).toBeInTheDocument();
+    unmount();
+
+    renderDialog({ taskTitle: null });
+    expect(screen.getByText("Task title unavailable")).toBeInTheDocument();
+  });
+
+  it("prefers the Submission taskTitle over a host-supplied fallback", () => {
+    renderDialog({
+      submission: { ...submission("submission-1", 2), taskTitle: "Submission Task Title" },
+      taskTitle: "Host Task Title",
+    });
+
+    expect(screen.getByText("Submission Task Title")).toBeInTheDocument();
+    expect(screen.queryByText("Host Task Title")).not.toBeInTheDocument();
   });
 
   it("hides the AI panel when the host gate denies it", () => {

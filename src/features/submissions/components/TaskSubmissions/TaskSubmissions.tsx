@@ -181,6 +181,7 @@ export const TaskSubmissions = ({ task, onWorkflowRefresh }: TaskSubmissionsProp
 
       <SubmissionList
         submissions={submissions}
+        taskTitle={task.title}
         meta={meta}
         loading={loading}
         error={error}
@@ -211,6 +212,7 @@ export const TaskSubmissions = ({ task, onWorkflowRefresh }: TaskSubmissionsProp
 
       <ReviewDialog
         submission={reviewSubmission}
+        taskTitle={task.title}
         pending={reviewPending}
         error={reviewError}
         canAnalyzeAi={canRequestSubmissionAiReview(viewer, task)}
